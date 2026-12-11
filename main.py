@@ -71,25 +71,34 @@ def solve(data):
     total = 0
     taken = 0
     need = n - 1
+    # Local aliases: the scan below is the hot loop on every large test,
+    # so it touches nothing but locals and the three edge lists.  The
+    # weight of an edge is read only when the edge actually joins the
+    # tree, never for the far more numerous rejected edges.
+    par = parent
+    siz = size
+    us = u
+    vs = v
+    ws = w
     for i in order:
-        uu = u[i]
-        vv = v[i]
+        uu = us[i]
+        vv = vs[i]
         if uu == vv:
             continue  # a loop never joins the tree
         ru = uu
-        while parent[ru] != ru:
-            parent[ru] = parent[parent[ru]]
-            ru = parent[ru]
+        while par[ru] != ru:
+            par[ru] = par[par[ru]]
+            ru = par[ru]
         rv = vv
-        while parent[rv] != rv:
-            parent[rv] = parent[parent[rv]]
-            rv = parent[rv]
+        while par[rv] != rv:
+            par[rv] = par[par[rv]]
+            rv = par[rv]
         if ru != rv:
-            if size[ru] < size[rv]:
+            if siz[ru] < siz[rv]:
                 ru, rv = rv, ru
-            parent[rv] = ru
-            size[ru] += size[rv]
-            total += w[i]
+            par[rv] = ru
+            siz[ru] += siz[rv]
+            total += ws[i]
             taken += 1
             if taken == need:
                 return total
